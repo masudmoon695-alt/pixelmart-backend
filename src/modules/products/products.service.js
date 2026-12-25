@@ -15,13 +15,35 @@ const SORT_MAP = {
   price_asc: { price: 1, createdAt: -1 },
   price_desc: { price: -1, createdAt: -1 },
   newest: { createdAt: -1 },
+  oldest: { createdAt: 1 },
   popular: { totalSales: -1, createdAt: -1 },
+  best_selling: { totalSales: -1, ratingAvg: -1, createdAt: -1 },
+  rating: { ratingAvg: -1, ratingCount: -1, totalSales: -1 },
 };
 
 function stripFile(product) {
   if (!product) return product;
   const { file, ...rest } = product;
   return rest;
+}
+
+async function hydrateCategoryNames(items) {
+  if (!Array.isArray(items)) return items;
+  const missing = [...new Set(
+    items
+      .filter((p) => !p.categoryName && p.categoryId && isValidObjectId(String(p.categoryId)))
+      .map((p) => String(p.categoryId)),
+  )];
+  if (missing.length === 0) return items;
+
+  const categories = await categoriesCol()
+    .find({ _id: { $in: missing.map((id) => new ObjectId(id)) } }, { projection: { name: 1 } })
+    .toArray();
+  const names = new Map(categories.map((c) => [String(c._id), c.name]));
+
+  return items.map((p) => (
+    p.categoryName ? p : { ...p, categoryName: names.get(String(p.categoryId)) || 'Uncategorized' }
+  ));
 }
 
 function publicProjection() {
@@ -365,7 +387,7 @@ export async function listPublicProducts(query) {
     productsCol().countDocuments(filter),
   ]);
 
-  return { items, meta: buildMeta(total, page, limit) };
+  return { items: await hydrateCategoryNames(items), meta: buildMeta(total, page, limit) };
 }
 
 export async function getFeaturedProducts() {
@@ -374,7 +396,7 @@ export async function getFeaturedProducts() {
     .sort({ totalSales: -1, ratingAvg: -1, createdAt: -1 })
     .limit(6)
     .toArray();
-  return items;
+  return hydrateCategoryNames(items);
 }
 
 export async function getTrendingProducts() {
@@ -383,7 +405,7 @@ export async function getTrendingProducts() {
     .sort({ totalSales: -1, createdAt: -1 })
     .limit(8)
     .toArray();
-  return items;
+  return hydrateCategoryNames(items);
 }
 
 export async function getRecentProducts() {
@@ -392,7 +414,7 @@ export async function getRecentProducts() {
     .sort({ createdAt: -1 })
     .limit(8)
     .toArray();
-  return items;
+  return hydrateCategoryNames(items);
 }
 
 export async function getPublicProductBySlug(slug) {
@@ -403,7 +425,13 @@ export async function getPublicProductBySlug(slug) {
     { projection: publicProjection() },
   );
   if (!product) throw new ApiError(404, 'Product not found');
-  return product;
+
+  const [hydrated] = await hydrateCategoryNames([product]);
+  const full = hydrated || product;
+  if ((!full.previewImages || full.previewImages.length === 0) && full.thumbnail) {
+    full.previewImages = [full.thumbnail];
+  }
+  return full;
 }
 
 export async function getProductByIdInternal(id) {
@@ -563,6 +591,6 @@ export async function getPublicSellerProfile(id) {
       totalSales: stats?.totalSales || 0,
       avgRating: Math.round((stats?.avgRating || 0) * 100) / 100,
     },
-    products,
+    products: await hydrateCategoryNames(products),
   };
 }

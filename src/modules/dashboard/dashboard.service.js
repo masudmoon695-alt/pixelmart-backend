@@ -186,6 +186,9 @@ export async function getSellerSales(sellerId, query) {
               paidPrice: '$items.paidPrice',
               commission: '$items.commission',
               sellerNet: '$items.sellerNet',
+              quantity: 1,
+              status: '$payment.status',
+              orderStatus: '$orderStatus',
             },
           },
         ],
@@ -216,11 +219,34 @@ export async function getSellerEarnings(sellerId) {
     },
   ]).toArray();
 
+  const earnings = await ordersCol().aggregate([
+    { $match: { 'payment.status': 'paid', 'items.sellerId': _sellerId } },
+    { $unwind: '$items' },
+    { $match: { 'items.sellerId': _sellerId } },
+    { $sort: { paidAt: -1, createdAt: -1 } },
+    {
+      $project: {
+        _id: 0,
+        orderId: '$_id',
+        productName: '$items.name',
+        paidAt: 1,
+        createdAt: 1,
+        gross: '$items.paidPrice',
+        commission: '$items.commission',
+        net: '$items.sellerNet',
+        quantity: 1,
+        status: '$payment.status',
+        orderStatus: '$orderStatus',
+      },
+    },
+  ]).toArray();
+
   return {
     totalSales: summary?.totalSales || 0,
     gross: summary?.gross || 0,
     commission: summary?.commission || 0,
     net: summary?.net || 0,
+    earnings,
   };
 }
 
@@ -310,6 +336,22 @@ export async function getAdminOverview() {
     { $limit: 10 },
   ]).toArray();
 
+  const recentOrders = await ordersCol()
+    .find({})
+    .sort({ createdAt: -1 })
+    .limit(5)
+    .project({
+      _id: 1,
+      total: 1,
+      currency: 1,
+      orderStatus: 1,
+      payment: 1,
+      createdAt: 1,
+      buyerEmail: 1,
+      buyerName: 1,
+    })
+    .toArray();
+
   return {
     users: userCounts || { buyer: 0, seller: 0, admin: 0, total: 0 },
     products: productCounts || { pending: 0, approved: 0, rejected: 0, archived: 0, total: 0 },
@@ -318,6 +360,16 @@ export async function getAdminOverview() {
       total: orderAgg?.totalOrders || 0,
       paid: orderAgg?.paidOrders || 0,
     },
+    recentOrders: recentOrders.map((o) => ({
+      _id: o._id,
+      total: o.total,
+      currency: o.currency,
+      orderStatus: o.orderStatus,
+      payment: o.payment,
+      createdAt: o.createdAt,
+      buyerEmail: o.buyerEmail,
+      buyerName: o.buyerName,
+    })),
     grossRevenue: orderAgg?.grossRevenue || 0,
     monthlyRevenue: monthlyRevenue.map((m) => ({ year: m._id.year, month: m._id.month, revenue: m.revenue, orders: m.orders })),
     monthlyRegistrations: monthlyRegistrations.map((m) => ({ year: m._id.year, month: m._id.month, users: m.users })),

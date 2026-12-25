@@ -33,6 +33,37 @@ async function recalcProductRating(productId) {
   return { ratingAvg, ratingCount };
 }
 
+export async function getReviewEligibility(productId, buyerId) {
+  const _productId = toObjectId(productId, 'product ID');
+  const product = await productsCol().findOne(
+    { _id: _productId, status: 'approved', sellerBlocked: { $ne: true } },
+    { projection: { sellerId: 1 } },
+  );
+  if (!product) throw new ApiError(404, 'Product not found');
+
+  if (String(product.sellerId) === String(buyerId)) {
+    return { canReview: false, reason: 'You cannot review your own product.', isOwner: true };
+  }
+
+  const paidOrder = await ordersCol().findOne(
+    { buyerId, 'payment.status': 'paid', 'items.productId': _productId },
+    { projection: { _id: 1 } },
+  );
+  if (!paidOrder) {
+    return { canReview: false, reason: 'Purchase this product to leave a review.' };
+  }
+
+  const existing = await reviewsCol().findOne(
+    { productId: _productId, buyerId, isRemoved: { $ne: true } },
+    { projection: { _id: 1 } },
+  );
+  if (existing) {
+    return { canReview: false, reason: 'You have already reviewed this product.', hasReview: true };
+  }
+
+  return { canReview: true, reason: null };
+}
+
 export async function createReview(buyerId, payload) {
   const _buyerId = toUserId(buyerId, 'buyer ID');
   const _productId = toObjectId(payload.productId, 'product ID');

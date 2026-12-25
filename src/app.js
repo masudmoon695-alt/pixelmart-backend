@@ -85,11 +85,11 @@ app.use('/api/payments/webhook', express.raw({ type: 'application/json' }));
 const jsonParser = express.json({ limit: '1mb' });
 const urlEncodedParser = express.urlencoded({ extended: true, limit: '1mb' });
 app.use((req, res, next) => {
-  if (req.originalUrl.startsWith('/api/payments/webhook')) return next();
+  if (req.originalUrl.startsWith('/api/payments/webhook') || req.originalUrl.startsWith('/api/auth/')) return next();
   return jsonParser(req, res, next);
 });
 app.use((req, res, next) => {
-  if (req.originalUrl.startsWith('/api/payments/webhook')) return next();
+  if (req.originalUrl.startsWith('/api/payments/webhook') || req.originalUrl.startsWith('/api/auth/')) return next();
   return urlEncodedParser(req, res, next);
 });
 

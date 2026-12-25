@@ -2,9 +2,12 @@ import { z } from 'zod';
 
 const emptyToUndefined = (v) => (v === '' ? undefined : v);
 
-const fileTypeEnum = z.enum(['zip', 'pdf']);
+const fileTypeEnum = z.preprocess(
+  (v) => (typeof v === 'string' ? v.toLowerCase() : v),
+  z.enum(['zip', 'pdf']),
+);
 const statusEnum = z.enum(['pending', 'approved', 'rejected', 'archived']);
-const sortEnum = z.enum(['price_asc', 'price_desc', 'newest', 'popular']);
+const sortEnum = z.enum(['price_asc', 'price_desc', 'newest', 'popular', 'oldest', 'rating', 'best_selling']);
 
 export const listProductsQuerySchema = z.object({
   page: z.coerce.number().int().positive().optional(),

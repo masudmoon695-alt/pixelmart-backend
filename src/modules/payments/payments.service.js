@@ -78,12 +78,14 @@ function computeOrderItems(products) {
     return {
       productId: p._id,
       sellerId: p.sellerId,
+      sellerName: p.sellerName || null,
       name: p.name,
       thumbnail: p.thumbnail || null,
       unitPrice,
       paidPrice,
       commission,
       sellerNet,
+      quantity: 1,
       lastDownloadedAt: null,
     };
   });
@@ -587,6 +589,13 @@ export async function adminListPayments(query) {
   if (query.sessionId && String(query.sessionId).trim()) {
     filter['payment.sessionId'] = String(query.sessionId).trim();
   }
+  if (query.search && String(query.search).trim()) {
+    const s = String(query.search).trim().slice(0, 100);
+    const rx = new RegExp(escapeRegex(s), 'i');
+    const ors = [{ 'payment.transactionId': rx }, { 'payment.sessionId': rx }, { buyerEmail: rx }];
+    if (isValidObjectId(s)) ors.push({ _id: new ObjectId(s) });
+    filter.$or = ors;
+  }
 
   const pipeline = [
     { $match: filter },
@@ -598,6 +607,8 @@ export async function adminListPayments(query) {
           { $limit: limit },
           {
             $project: {
+              _id: 1,
+              orderId: 1,
               buyerId: 1,
               buyerEmail: 1,
               total: 1,

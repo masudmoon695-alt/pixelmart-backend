@@ -62,7 +62,7 @@ async function getCandidates(query) {
     }
     matched = await productsCol()
       .find({ ...baseFilter, $or: or }, {
-        projection: { name: 1, slug: 1, categoryName: 1, shortDescription: 1, description: 1, tags: 1, fileType: 1, price: 1, discountPrice: 1, ratingAvg: 1, totalSales: 1, thumbnail: 1, sellerName: 1 },
+        projection: { name: 1, slug: 1, categoryName: 1, shortDescription: 1, description: 1, tags: 1, fileType: 1, price: 1, discountPrice: 1, ratingAvg: 1, totalSales: 1, thumbnail: 1, sellerName: 1, sellerId: 1 },
       })
       .sort({ totalSales: -1, ratingAvg: -1, createdAt: -1 })
       .limit(30)
@@ -77,7 +77,7 @@ async function getCandidates(query) {
     popular = await productsCol()
       .find(
         { ...baseFilter, ...(excludeIds.length ? { _id: { $nin: excludeIds } } : {}) },
-        { projection: { name: 1, slug: 1, categoryName: 1, shortDescription: 1, description: 1, tags: 1, fileType: 1, price: 1, discountPrice: 1, ratingAvg: 1, totalSales: 1, thumbnail: 1, sellerName: 1 } },
+        { projection: { name: 1, slug: 1, categoryName: 1, shortDescription: 1, description: 1, tags: 1, fileType: 1, price: 1, discountPrice: 1, ratingAvg: 1, totalSales: 1, thumbnail: 1, sellerName: 1, sellerId: 1 } },
       )
       .sort({ totalSales: -1, ratingAvg: -1, createdAt: -1 })
       .limit(remaining)
@@ -87,7 +87,7 @@ async function getCandidates(query) {
   // If no matches at all, just return top popular.
   if (matched.length === 0 && popular.length === 0) {
     popular = await productsCol()
-      .find(baseFilter, { projection: { name: 1, slug: 1, categoryName: 1, shortDescription: 1, description: 1, tags: 1, fileType: 1, price: 1, discountPrice: 1, ratingAvg: 1, totalSales: 1, thumbnail: 1, sellerName: 1 } })
+      .find(baseFilter, { projection: { name: 1, slug: 1, categoryName: 1, shortDescription: 1, description: 1, tags: 1, fileType: 1, price: 1, discountPrice: 1, ratingAvg: 1, totalSales: 1, thumbnail: 1, sellerName: 1, sellerId: 1 } })
       .sort({ totalSales: -1, ratingAvg: -1, createdAt: -1 })
       .limit(40)
       .toArray();
@@ -113,6 +113,8 @@ function buildFallback(query, candidates, limit) {
         categoryName: p.categoryName || '',
         price: p.price,
         discountPrice: p.discountPrice ?? null,
+        sellerName: p.sellerName || '',
+        sellerId: p.sellerId || null,
         ratingAvg: p.ratingAvg || 0,
         totalSales: p.totalSales || 0,
         fileType: p.fileType,
@@ -220,6 +222,8 @@ export async function getRecommendations({ query, limit = 5 }) {
           categoryName: p.categoryName || '',
           price: p.price,
           discountPrice: p.discountPrice ?? null,
+          sellerName: p.sellerName || '',
+          sellerId: p.sellerId || null,
           ratingAvg: p.ratingAvg || 0,
           totalSales: p.totalSales || 0,
           fileType: p.fileType,

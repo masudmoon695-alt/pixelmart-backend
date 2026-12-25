@@ -10,6 +10,9 @@ const router = Router();
 router.get('/products/:id/reviews', controller.getProductReviews);
 router.get('/reviews/latest', controller.getLatestReviews);
 
+// Buyer review eligibility
+router.get('/products/:id/review-eligibility', verifyToken, requireRole('buyer'), controller.getReviewEligibility);
+
 // Buyer
 router.post('/reviews', verifyToken, requireRole('buyer'), validate({ body: createReviewSchema }), controller.createReview);
 router.patch('/reviews/:id', verifyToken, requireRole('buyer'), validate({ body: updateReviewSchema }), controller.updateReview);

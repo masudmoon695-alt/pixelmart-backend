@@ -144,9 +144,6 @@ export function createAuth() {
         if (!name) {
           throw new APIError('BAD_REQUEST', { message: 'Name is required.' });
         }
-        if (!image) {
-          throw new APIError('BAD_REQUEST', { message: 'Profile image is required.' });
-        }
         if (!email) {
           throw new APIError('BAD_REQUEST', { message: 'Email is required.' });
         }

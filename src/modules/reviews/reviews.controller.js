@@ -1,5 +1,10 @@
 import * as service from './reviews.service.js';
 
+export async function getReviewEligibility(req, res) {
+  const data = await service.getReviewEligibility(req.params.id, req.auth.userId);
+  res.json({ success: true, data });
+}
+
 export async function createReview(req, res) {
   const review = await service.createReview(req.auth.userId, req.body);
   res.status(201).json({ success: true, data: review, message: 'Review created' });

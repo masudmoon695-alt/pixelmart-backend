@@ -13,10 +13,8 @@ Provide a secure, role-based REST API for:
 - AI-powered product recommendations (Gemini) with safe fallback
 
 ## Live URL
-- API (production): `https://YOUR-VERCEL-DEPLOYMENT.vercel.app`
+- API (production): `https://pixelmart-backend.vercel.app`
 - Health check: `GET /` → returns a JSON status message
-
-> Replace the URL above with your deployed Vercel URL.
 
 ## Key Features
 - **Auth & Roles**: Better Auth (email/password + Google) with JWT verification via JWKS (`jose`).
