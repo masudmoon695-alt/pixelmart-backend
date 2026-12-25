@@ -1,5 +1,0 @@
-{
-  "exec": "node src/local.js",
-  "watch": ["src", "scripts", "api", ".env"],
-  "ext": "js,mjs,cjs,json"
-}
