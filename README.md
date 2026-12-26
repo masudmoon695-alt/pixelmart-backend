@@ -1,29 +1,34 @@
 # ⚙️ PixelMart Server
 
-**REST API for PixelMart**, a multi-vendor marketplace where creators sell digital products and customers buy and securely download them.
+**The API that powers PixelMart**, handling authentication, products, payments, secure downloads, reviews, dashboards and AI recommendations.
 
-🔗 **[Live Site](https://pixelmart-frontend-drab.vercel.app)** · [API](https://pixelmart-backend-tau.vercel.app) · [Server Repo](https://github.com/masudmoon695-alt/pixelmart-backend) · [Client Repo](https://github.com/masudmoon695-alt/pixelmart-frontend)
+## 🌐 Live demo
 
-<<<<<<< HEAD
-## Live URL
-- API (production): `https://pixelmart-backend.vercel.app`
-- Health check: `GET /` → returns a JSON status message
+### 👉 [https://pixelmart-frontend-drab.vercel.app/](https://pixelmart-frontend-drab.vercel.app/)
 
-## Key Features
-- **Auth & Roles**: Better Auth (email/password + Google) with JWT verification via JWKS (`jose`).
-- **Secure Access Control**: Role checks (`buyer`, `seller`, `admin`) + ownership checks on protected resources.
-- **Blocked-user enforcement**: Blocked users cannot create sessions and receive `403` on protected API actions.
-- **Seller Workflow**: Apply to become a seller, admin reviews/approves/rejects (with reason). Resubmission allowed after rejection.
-- **Product Lifecycle**: Seller creates product (`pending`) → admin approves/rejects → sensitive edits re-trigger approval.
-- **Public Marketplace**: Only `approved` products from active sellers are listed. Search/filter/sort/pagination supported.
-- **Uploads**: Cloudinary signed direct uploads for public images and private product files (raw/authenticated). Product files are verified for size and seller ownership before saving.
-- **Secure Downloads**: Buyers can download only paid products; sellers/admins can access owned/admin-authorized files via short-lived signed URLs.
-- **Stripe Payments**: Checkout session creation, webhook handling, idempotent fulfillment (no double-counting sales).
-- **Reviews**: Only verified purchasers can review once per product. Ratings auto-recalculated.
-- **Dashboards**: Buyer/Seller/Admin overviews computed with MongoDB aggregations (no dummy data).
-- **AI Recommendations**: Gemini suggests relevant products from DB candidates only; falls back to popular matches on error/timeout.
-=======
----
+| Resource | Link |
+|---|---|
+| Live website | https://pixelmart-frontend-drab.vercel.app/ |
+| API | https://pixelmart-backend-tau.vercel.app |
+| Client repository | https://github.com/masudmoon695-alt/pixelmart-frontend |
+| Server repository | https://github.com/masudmoon695-alt/pixelmart-backend |
+
+## 🎯 Purpose
+
+Independent creators need a simple, trustworthy place to sell their work, and customers need a safe way to buy and download it. PixelMart connects the two, with admin approval to control product quality.
+
+## 📑 Contents
+- Key features
+- Authentication
+- NPM packages
+- Run locally
+- Environment variables
+- Project structure
+- Data model
+- Payment flow
+- Security
+- Deployment
+- Troubleshooting
 
 ## ✨ Key features
 - Three roles (Buyer, Seller, Admin) with server-side ownership checks
@@ -40,7 +45,6 @@
 2. It sends `Authorization: Bearer <token>`.
 3. Express verifies signature, issuer, audience and expiry against Better Auth's JWKS.
 4. Role and account status come from the database, never from the request.
->>>>>>> 86050e7736710af9be9767bc239571959c2c1753
 
 | Middleware | Allows |
 |---|---|
